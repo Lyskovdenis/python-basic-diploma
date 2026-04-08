@@ -1,18 +1,13 @@
 import requests
-from .config import OPENLIBRARY_SEARCH_URL, OPENLIBRARY_COVERS_URL
-
-SUBJECT_URL = "https://openlibrary.org/subjects/{subject}.json"
+from bot.config import (
+    OPENLIBRARY_SEARCH_URL,
+    OPENLIBRARY_COVERS_BASE_URL,
+    OPENLIBRARY_SUBJECTS_BASE_URL,
+)
 
 
 def search_books(query: str, limit: int = 5):
-    """
-    Поиск книг по названию/автору.
-    Endpoint 1: Search API OpenLibrary.
-    """
-    params = {
-        "q": query,
-        "limit": limit
-    }
+    params = {"q": query, "limit": limit}
     response = requests.get(OPENLIBRARY_SEARCH_URL, params=params, timeout=10)
     response.raise_for_status()
     data = response.json()
@@ -36,22 +31,13 @@ def search_books(query: str, limit: int = 5):
 
 
 def get_cover_url(olid: str, size: str = "M") -> str:
-    """
-    Получение ссылки на обложку книги.
-    Endpoint 2: Covers API OpenLibrary.
-    Пример: https://covers.openlibrary.org/b/olid/OL12345M-M.jpg
-    """
     if not olid:
         return "Обложка не найдена."
-    return f"{OPENLIBRARY_COVERS_URL}{olid}-{size}.jpg"
+    return f"{OPENLIBRARY_COVERS_BASE_URL}{olid}-{size}.jpg"
 
 
 def get_recommendations_by_genre(genre: str, limit: int = 5):
-    """
-    Рекомендации по жанру (subject) через OpenLibrary Subjects API.
-    Примеры жанров: fantasy, science_fiction, romance, horror, history и т.п.
-    """
-    url = SUBJECT_URL.format(subject=genre)
+    url = f"{OPENLIBRARY_SUBJECTS_BASE_URL}{genre}.json"
     params = {"limit": limit}
     response = requests.get(url, params=params, timeout=10)
     response.raise_for_status()

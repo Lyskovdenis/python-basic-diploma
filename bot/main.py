@@ -5,7 +5,7 @@ from telegram.ext import (
     filters,
 )
 
-from .config import TELEGRAM_TOKEN
+from bot.config import TELEGRAM_TOKEN
 from .handlers import (
     start_handler,
     help_handler,
@@ -16,13 +16,7 @@ from .handlers import (
     text_hello_handler,
     recommend_handler,
 )
-from .models import CommandHistory
-from .db import db
-
-
-def init_db():
-    db.connect(reuse_if_open=True)
-    db.create_tables([CommandHistory])
+from .database.history import init_db
 
 
 def main():
@@ -34,7 +28,6 @@ def main():
         .build()
     )
 
-    # Команды
     application.add_handler(CommandHandler("start", start_handler))
     application.add_handler(CommandHandler("help", help_handler))
     application.add_handler(CommandHandler("search", search_handler))
@@ -43,7 +36,6 @@ def main():
     application.add_handler(CommandHandler("hello_world", hello_world_handler))
     application.add_handler(CommandHandler("recommend", recommend_handler))
 
-    # Текст «Привет»
     application.add_handler(
         MessageHandler(
             filters.TEXT & filters.Regex(r"^(Привет|привет)$"),
@@ -51,7 +43,6 @@ def main():
         )
     )
 
-    # В v20+ есть синхронная обёртка, которая сама управляет event loop
     application.run_polling()
 
 
